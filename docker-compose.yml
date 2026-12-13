@@ -1,0 +1,51 @@
+name: rail-relay
+x-runtime: &runtime
+  image: rail-relay:local
+  pull_policy: never
+  volumes:
+    - state:/state
+  environment:
+    SIGNING_KEY: ${SIGNING_KEY:-replace-for-deployment}
+    ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin-demo}
+    OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:-operator-demo}
+    VIEWER_PASSWORD: ${VIEWER_PASSWORD:-viewer-demo}
+x-web: &health
+  test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=3).read()"]
+  interval: 2s
+  retries: 12
+  timeout: 5s
+services:
+  api:
+    <<: *runtime
+    build: .
+    healthcheck: *health
+  gateway:
+    image: rail-relay:local
+    pull_policy: never
+    command: ["python3", "-m", "app", "serve", "--host", "0.0.0.0", "--upstream", "api:8000"]
+    depends_on: [api]
+    ports: ["127.0.0.1:${HTTP_PORT:-23523}:8000"]
+    healthcheck: *health
+  project:
+    <<: *runtime
+    depends_on: [api]
+    command: ["python3", "-m", "app", "job", "project", "--repeat"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python3", "-c", "from runtime.maintenance import status; assert status('/state/service.db')['jobs']['project']['healthy']"]
+  audit:
+    <<: *runtime
+    depends_on: [api]
+    command: ["python3", "-m", "app", "job", "audit", "--repeat"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python3", "-c", "from runtime.maintenance import status; assert status('/state/service.db')['jobs']['audit']['healthy']"]
+  snapshot:
+    <<: *runtime
+    depends_on: [api]
+    command: ["python3", "-m", "app", "job", "snapshot", "--repeat"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python3", "-c", "from runtime.maintenance import status; assert status('/state/service.db')['jobs']['snapshot']['healthy']"]
+volumes:
+  state:

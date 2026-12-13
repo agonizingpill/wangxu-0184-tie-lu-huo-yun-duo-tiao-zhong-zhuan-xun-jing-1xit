@@ -1,0 +1,171 @@
+[
+  {
+    "action": "operate",
+    "body": {
+      "yard": "A",
+      "dwell": 20,
+      "accepting": true
+    },
+    "expect": {
+      "accepting": true
+    }
+  },
+  {
+    "action": "operate",
+    "body": {
+      "yard": "B",
+      "dwell": 20,
+      "accepting": true
+    },
+    "expect": {
+      "accepting": true
+    }
+  },
+  {
+    "action": "operate",
+    "body": {
+      "yard": "C",
+      "dwell": 20,
+      "accepting": true
+    },
+    "expect": {
+      "accepting": true
+    }
+  },
+  {
+    "action": "timetable",
+    "body": {
+      "train": "G1",
+      "departure": "A",
+      "arrival": "B",
+      "start_min": 30,
+      "end_min": 90,
+      "tonnes": 5
+    },
+    "expect": {
+      "held": 0
+    }
+  },
+  {
+    "action": "timetable",
+    "body": {
+      "train": "G2",
+      "departure": "B",
+      "arrival": "C",
+      "start_min": 100,
+      "end_min": 145,
+      "tonnes": 6
+    },
+    "expect": {
+      "held": 0
+    }
+  },
+  {
+    "action": "timetable",
+    "body": {
+      "train": "G3",
+      "departure": "B",
+      "arrival": "C",
+      "start_min": 110,
+      "end_min": 180,
+      "tonnes": 5
+    },
+    "expect": {
+      "held": 0
+    }
+  },
+  {
+    "action": "tender",
+    "body": {
+      "shipment": "S",
+      "origin": "A",
+      "destination": "C",
+      "ready": 15,
+      "deadline": 200,
+      "load": 5
+    },
+    "expect": {
+      "load": 5
+    }
+  },
+  {
+    "action": "route",
+    "body": {
+      "journey": "J",
+      "shipment": "S"
+    },
+    "expect": {
+      "legs": [
+        "G1",
+        "G3"
+      ],
+      "eta": 180
+    }
+  },
+  {
+    "action": "hold",
+    "body": {
+      "ticket": "H",
+      "journey": "J",
+      "active": true
+    },
+    "expect": {
+      "via": [
+        "A",
+        "B",
+        "C"
+      ]
+    }
+  },
+  {
+    "action": "operate",
+    "body": {
+      "yard": "B",
+      "dwell": 20,
+      "accepting": false
+    },
+    "error": "occupied_yard"
+  },
+  {
+    "action": "hold",
+    "body": {
+      "ticket": "H",
+      "journey": "J",
+      "active": false
+    },
+    "expect": {
+      "active": false
+    }
+  },
+  {
+    "action": "hold",
+    "body": {
+      "ticket": "H2",
+      "journey": "J",
+      "active": true
+    },
+    "error": "timetable_changed"
+  },
+  {
+    "action": "operate",
+    "body": {
+      "yard": "B",
+      "dwell": 20,
+      "accepting": false
+    },
+    "expect": {
+      "accepting": false
+    }
+  },
+  {
+    "action": "route",
+    "body": {
+      "journey": "J",
+      "shipment": "S"
+    },
+    "expect": {
+      "eta": -1,
+      "legs": []
+    }
+  }
+]
